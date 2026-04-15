@@ -1,0 +1,96 @@
+rules:
+  - id: jwt-token
+    name: "JSON Web Token"
+    category: auth-token
+    pattern: "eyJ[A-Za-z0-9_-]{10,}\\.eyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}"
+    severity: HIGH
+
+  - id: bearer-token
+    name: "Bearer Token in Response"
+    category: auth-token
+    pattern: "[Bb]earer\\s+[A-Za-z0-9_\\-\\.]{20,}"
+    severity: HIGH
+
+  - id: github-pat
+    name: "GitHub Personal Access Token (Classic)"
+    category: scm-credential
+    pattern: "ghp_[A-Za-z0-9_]{36}"
+    severity: CRITICAL
+
+  - id: github-fine-grained
+    name: "GitHub Fine-Grained PAT"
+    category: scm-credential
+    pattern: "github_pat_[A-Za-z0-9_]{82}"
+    severity: CRITICAL
+
+  - id: github-oauth
+    name: "GitHub OAuth Token"
+    category: scm-credential
+    pattern: "gho_[A-Za-z0-9_]{36}"
+    severity: CRITICAL
+
+  - id: gitlab-pat
+    name: "GitLab Personal Access Token"
+    category: scm-credential
+    pattern: "glpat-[A-Za-z0-9\\-_]{20}"
+    severity: CRITICAL
+
+  - id: slack-token
+    name: "Slack Bot/User Token"
+    category: api-key
+    pattern: "xox[bpors]-[0-9]{10,13}-[0-9]{10,13}-[a-zA-Z0-9]{24,34}"
+    severity: CRITICAL
+
+  - id: slack-webhook
+    name: "Slack Incoming Webhook"
+    category: api-key
+    pattern: "https://hooks\\.slack\\.com/services/T[A-Z0-9]+/B[A-Z0-9]+/[A-Za-z0-9]+"
+    severity: HIGH
+
+  - id: stripe-secret
+    name: "Stripe Secret Key"
+    category: api-key
+    pattern: "sk_live_[0-9a-zA-Z]{24,99}"
+    severity: CRITICAL
+
+  - id: stripe-restricted
+    name: "Stripe Restricted Key"
+    category: api-key
+    pattern: "rk_live_[0-9a-zA-Z]{24,99}"
+    severity: CRITICAL
+
+  - id: sendgrid-key
+    name: "SendGrid API Key"
+    category: api-key
+    pattern: "SG\\.[A-Za-z0-9_-]{22}\\.[A-Za-z0-9_-]{43}"
+    severity: CRITICAL
+
+  - id: twilio-key
+    name: "Twilio API Key"
+    category: api-key
+    pattern: "SK[0-9a-fA-F]{32}"
+    severity: CRITICAL
+
+  - id: private-key-block
+    name: "PEM Private Key"
+    category: cryptographic-key
+    pattern: "-----BEGIN (RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----"
+    severity: CRITICAL
+
+  - id: npm-token
+    name: "NPM Access Token"
+    category: api-key
+    pattern: "npm_[A-Za-z0-9]{36}"
+    severity: HIGH
+
+  - id: openai-key
+    name: "OpenAI API Key"
+    category: api-key
+    pattern: "sk-[A-Za-z0-9]{48}"
+    severity: CRITICAL
+
+  - id: anthropic-key
+    name: "Anthropic API Key"
+    category: api-key
+    pattern: "sk-ant-[A-Za-z0-9\\-_]{93}"
+    severity: CRITICAL

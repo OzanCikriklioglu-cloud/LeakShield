@@ -1,0 +1,122 @@
+spring:
+  application:
+    name: leakshield
+
+  r2dbc:
+    url: r2dbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:leakshield}
+    username: ${DB_USERNAME:leakshield}
+    password: ${DB_PASSWORD:changeme}
+    pool:
+      initial-size: 5
+      max-size: 20
+      max-idle-time: 30m
+
+  flyway:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:leakshield}
+    user: ${DB_USERNAME:leakshield}
+    password: ${DB_PASSWORD:changeme}
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:changeme}
+      lettuce:
+        pool:
+          max-active: 20
+          max-idle: 10
+          min-idle: 5
+
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:leakshield}
+    password: ${RABBITMQ_PASSWORD:changeme}
+    listener:
+      simple:
+        acknowledge-mode: manual
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${JWT_ISSUER_URI:http://localhost:8080}
+          jwk-set-uri: ${JWK_SET_URI:}
+
+server:
+  port: 8080
+  http2:
+    enabled: true
+
+# Micrometer / Prometheus
+management:
+  server:
+    port: 8081
+  endpoints:
+    web:
+      exposure:
+        include: health, info, prometheus, metrics
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+# Resilience4j
+resilience4j:
+  circuitbreaker:
+    instances:
+      detectionPipeline:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        minimum-number-of-calls: 5
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+  bulkhead:
+    instances:
+      detectionPipeline:
+        max-concurrent-calls: 50
+        max-wait-duration: 100ms
+  timelimiter:
+    instances:
+      detectionPipeline:
+        timeout-duration: 2s
+
+# LeakShield custom config
+leakshield:
+  detection:
+    risk-threshold-block: 80
+    risk-threshold-redact: 50
+    risk-threshold-warn: 20
+    entropy-threshold: 3.2
+    pattern-timeout-ms: 50
+  rate-limit:
+    enabled: true
+    default-requests-per-minute: 100
+    admin-api-requests-per-minute: 300
+    window-ms: 60000
+  webhook:
+    signing-secret: ${WEBHOOK_SIGNING_SECRET:changeme-webhook-secret}
+    connect-timeout-ms: 5000
+    read-timeout-ms: 10000
+  alert:
+    dedup-window-minutes: 5
+    consumer-concurrency: 3
+    consumer-max-concurrency: 10
+  ai-triage:
+    enabled: ${AI_TRIAGE_ENABLED:false}
+    api-key: ${ANTHROPIC_API_KEY:}
+    model: claude-sonnet-4-6
+    risk-threshold: 70
+
+logging:
+  level:
+    com.leakshield: INFO
+    org.springframework.security: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} [%X{correlationId}] - %msg%n"

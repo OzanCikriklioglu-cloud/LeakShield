@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeakShield Dashboard</title>
+    <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<main class="shell">
+    <section class="hero">
+        <p class="eyebrow">Runtime Security Proxy</p>
+        <h1>LeakShield</h1>
+        <p class="lede">
+            A visible dashboard for a project that normally works behind the scenes:
+            scanning live responses, catching leaked secrets, and stopping exposure before clients see it.
+        </p>
+        <div class="hero-actions">
+            <a class="button primary" href="/actuator/health" target="_blank" rel="noreferrer">Open Health</a>
+            <a class="button secondary" href="http://localhost:15672" target="_blank" rel="noreferrer">Open RabbitMQ</a>
+        </div>
+    </section>
+
+    <section class="grid metrics" id="metrics">
+        <article class="card metric">
+            <span class="label">Loaded Rules</span>
+            <strong id="loadedRules">-</strong>
+        </article>
+        <article class="card metric">
+            <span class="label">Active Endpoints</span>
+            <strong id="activeEndpoints">-</strong>
+        </article>
+        <article class="card metric">
+            <span class="label">Total Incidents</span>
+            <strong id="totalIncidents">-</strong>
+        </article>
+        <article class="card metric">
+            <span class="label">Alerts</span>
+            <strong id="alerts">-</strong>
+        </article>
+    </section>
+
+    <section class="grid two-up">
+        <article class="card">
+            <h2>What It Solves</h2>
+            <p id="summary">
+                LeakShield sits between your backend and the client, scanning outgoing responses for secrets.
+            </p>
+            <ul id="capabilities"></ul>
+        </article>
+
+        <article class="card">
+            <h2>Incident Outcomes</h2>
+            <div class="stack">
+                <div class="status-row">
+                    <span>Blocked</span>
+                    <strong id="blockedIncidents">-</strong>
+                </div>
+                <div class="status-row">
+                    <span>Redacted</span>
+                    <strong id="redactedIncidents">-</strong>
+                </div>
+                <div class="status-row">
+                    <span>Warned</span>
+                    <strong id="warnedIncidents">-</strong>
+                </div>
+            </div>
+        </article>
+    </section>
+
+    <section class="card">
+        <h2>How To Test</h2>
+        <div class="commands">
+            <code>docker compose ps</code>
+            <code>curl.exe http://localhost:8080/actuator/health</code>
+            <code>docker compose logs -f leakshield</code>
+        </div>
+        <p class="muted">
+            Dashboard butonları artık gerçek detection, incident, alert ve RabbitMQ akışını tetikler.
+            Aşağıdaki proxy alanından da gerçek JWT ile <code>/proxy/**</code> üzerinden test yapabilirsin.
+        </p>
+    </section>
+
+    <section class="card playground">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Attack Playground</p>
+                <h2>Run Real Alert Flow</h2>
+            </div>
+            <p class="muted">Her senaryo gerçek detection, incident kaydı ve webhook delivery/retry zincirini tetikler.</p>
+        </div>
+        <div class="warning-banner">
+            Warning: These buttons create real incidents, publish real RabbitMQ messages, and may intentionally fail the demo webhook to show retry queues.
+        </div>
+        <div class="scenario-grid" id="scenarioGrid"></div>
+        <article class="result-panel" id="resultPanel">
+            <div class="result-topline">
+                <span class="badge" id="resultAction">Ready</span>
+                <strong id="resultScore">Risk score: -</strong>
+            </div>
+            <p id="resultExplanation" class="muted">
+                Pick a scenario to see how LeakShield reacts to suspicious traffic.
+            </p>
+            <div class="result-meta">
+                <span id="resultIncident">Incident: none</span>
+                <span id="resultAlert">Alert: none</span>
+            </div>
+            <div class="result-columns">
+                <div>
+                    <h3>Detected Signals</h3>
+                    <ul id="resultSignals"></ul>
+                </div>
+                <div>
+                    <h3>Sanitized Response Preview</h3>
+                    <pre id="resultPreview"><code>No scenario executed yet.</code></pre>
+                </div>
+            </div>
+        </article>
+    </section>
+
+    <section class="grid two-up">
+        <article class="card">
+            <div class="section-head compact">
+                <div>
+                    <p class="eyebrow">Proxy Demo</p>
+                    <h2>JWT + /proxy/**</h2>
+                </div>
+                <button class="button secondary" id="issueTokenButton" type="button">Get Demo JWT</button>
+            </div>
+            <div class="commands">
+                <code id="tokenHeader">Bearer token not requested yet.</code>
+            </div>
+            <div class="scenario-grid proxy-grid" id="proxyGrid"></div>
+            <p class="muted" id="proxyHint">
+                Demo JWT al, sonra gerçek proxy path’lerini aynı sayfadan çalıştır.
+            </p>
+            <pre id="proxyPreview"><code>No proxy request executed yet.</code></pre>
+        </article>
+
+        <article class="card">
+            <p class="eyebrow">Queue Health</p>
+            <h2>Retry / DLQ Visibility</h2>
+            <div class="queue-grid" id="queueGrid"></div>
+        </article>
+    </section>
+
+    <section class="grid two-up">
+        <article class="card">
+            <p class="eyebrow">Incidents</p>
+            <h2>Recent Incident Log</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Action</th>
+                        <th>Secret</th>
+                        <th>Path</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody id="incidentRows"></tbody>
+                </table>
+            </div>
+        </article>
+
+        <article class="card">
+            <p class="eyebrow">Webhook</p>
+            <h2>Delivery Attempts</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Scenario</th>
+                        <th>Status</th>
+                        <th>Attempt</th>
+                        <th>Queue</th>
+                    </tr>
+                    </thead>
+                    <tbody id="deliveryRows"></tbody>
+                </table>
+            </div>
+        </article>
+    </section>
+</main>
+
+<dialog class="modal" id="codeModal">
+    <div class="modal-card">
+        <div class="modal-head">
+            <div>
+                <p class="eyebrow">Behind The Button</p>
+                <h2 id="modalTitle">Scenario Details</h2>
+            </div>
+            <button class="icon-button" id="closeModal" type="button" aria-label="Close details">×</button>
+        </div>
+        <p class="muted" id="modalStory"></p>
+        <div class="commands">
+            <code id="modalCurl"></code>
+            <code id="modalRequest"></code>
+            <code id="modalProxy"></code>
+        </div>
+        <pre id="modalBody"><code></code></pre>
+    </div>
+</dialog>
+<script src="/app.js"></script>
+</body>
+</html>

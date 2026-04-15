@@ -1,0 +1,81 @@
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### Personal / private docs ###
+INSTRUCTIONS.md
+LEARNING_GUIDE.md
+
+### Secrets & Environment Variables (NEVER commit these) ###
+.env
+.env.local
+.env.*.local
+*.env
+secrets.yml
+secrets.yaml
+secrets.properties
+*-secrets.yml
+*-secrets.yaml
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### Claude Code ###
+.claude/settings.local.json
+
+### Logs ###
+*.log
+logs/
+/logs/
+spring.log
+
+### JVM crash / heap dumps ###
+hs_err_pid*
+replay_pid*
+*.hprof
+
+### Test reports ###
+/test-results/
+/surefire-reports/
+
+### Docker volumes & local data ###
+docker-volumes/
+data/
+pgdata/
+redis-data/
+
+### OS specific ###
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+### Package managers ###
+node_modules/

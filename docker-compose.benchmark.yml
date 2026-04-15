@@ -1,0 +1,4 @@
+services:
+  leakshield:
+    environment:
+      SPRING_PROFILES_ACTIVE: benchmark
