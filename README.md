@@ -496,17 +496,3 @@ Observability hardening already applied:
 - Separate production simulation and benchmark modes
 
 ---
-
-## Why This Project Is Strong
-
-This project demonstrates:
-
-- backend engineering
-- reactive systems
-- security engineering
-- incident logging and auditability
-- queue-based async processing
-- observability and benchmarking
-- Dockerized local infrastructure
-
-It is a good portfolio project because it solves a real problem and includes system design, not just CRUD endpoints.
